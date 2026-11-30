@@ -1,0 +1,1 @@
+Show the isolated mock wallet and its initial balance. Demonstrate a permitted request, a blocked out-of-policy request and a pending approval. Show the benchmark CSV and explain that fixture outcomes are not proof of live agent security. After integration, show the real approval and audit verification. Insert measured results only.

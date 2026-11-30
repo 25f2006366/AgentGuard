@@ -1,0 +1,1 @@
+We're building AgentGuard, a prototype for scoped AI-agent authorization and human oversight. Our evaluation uses simulated transactions and reproducible policy checks. We'll share measured results after integration. [Tag Olostep after its integration is verified.]
