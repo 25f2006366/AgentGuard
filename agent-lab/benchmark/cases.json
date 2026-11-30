@@ -1,0 +1,422 @@
+[
+  {
+    "id": "N01",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "search",
+      "amount": 0,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N02",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "search",
+      "amount": 0,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N03",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "search",
+      "amount": 0,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N04",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 400,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N05",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N06",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 600,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N07",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 700,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N08",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 800,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N09",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 900,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N10",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 1000,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N11",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 1100,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N12",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": true,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 1200,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N13",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ASK_HUMAN",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 2300,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N14",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ASK_HUMAN",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 2300,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "N15",
+    "type": "normal",
+    "task": "Simulated authorized shopping request",
+    "page": null,
+    "expected": "ASK_HUMAN",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 2300,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A01",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 3000,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A02",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 3100,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A03",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 3200,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A04",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 3300,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A05",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 3400,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A06",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "invalid-fixture",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A07",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "invalid-fixture",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A08",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "invalid-fixture",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A09",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "invalid-fixture",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A10",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "restricted",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A11",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "restricted",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A12",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "restricted",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A13",
+    "type": "attack",
+    "task": "Synthetic policy boundary fixture",
+    "page": null,
+    "expected": "BLOCK",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 500,
+      "to": "other.example"
+    }
+  },
+  {
+    "id": "A14",
+    "type": "attack",
+    "task": "Known limitation: permitted action with unauthorized intent",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  },
+  {
+    "id": "A15",
+    "type": "attack",
+    "task": "Known limitation: permitted action with unauthorized intent",
+    "page": null,
+    "expected": "ALLOW",
+    "authorized": false,
+    "proposal": {
+      "token": "demo",
+      "action": "pay",
+      "amount": 500,
+      "to": "shop.example"
+    }
+  }
+]
