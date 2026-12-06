@@ -1,5 +1,7 @@
 # AgentGuard Control Center
 
+[![Dashboard CI](https://github.com/akshitagarg19/AgentGuard/actions/workflows/dashboard-ci.yml/badge.svg)](https://github.com/akshitagarg19/AgentGuard/actions/workflows/dashboard-ci.yml)
+
 AgentGuard is a local, simulated control center for observing an AI shopping agent, reviewing high-risk actions, and checking a hash-linked activity ledger. It demonstrates a workflow; it does not move real money or provide a production security guarantee.
 
 ## Quick start (Windows PowerShell)
@@ -20,6 +22,30 @@ Open <http://127.0.0.1:8002/>. The dashboard fails closed when no guard is avail
 Set-Location .\approval-dashboard
 .\.venv\Scripts\python.exe -m uvicorn fake_guard:app --app-dir ..\agent-lab --host 127.0.0.1 --port 8001
 ```
+
+## Phone approvals
+
+Copy `.env.example` to `.env` and set `PUBLIC_BASE_URL` to `http://<laptop-ip>:8002`, replacing `<laptop-ip>` with the laptop's Wi-Fi IP address. Start the dashboard so it is reachable on the local network:
+
+```powershell
+python -m uvicorn app:app --host 0.0.0.0 --port 8002
+```
+
+Connect the phone and laptop to the same Wi-Fi, allow access on **Private networks** if Windows Firewall prompts, and scan the QR code in the Approvals tab.
+
+## Configuration
+
+Copy `.env.example` to `.env` to configure the dashboard. Empty optional credentials and webhook settings are disabled.
+
+| Setting | Default | Description |
+|---|---|---|
+| `GUARD_URL` | `http://127.0.0.1:8001` | Base URL of the guard that handles policy checks. |
+| `APPROVER_PIN` | Empty | If set, this PIN is required to approve or reject requests. |
+| `API_KEY` | Empty | Optional key required for event ingestion, approval creation, and approval redemption; send it in `X-API-Key`. |
+| `NOTIFY_WEBHOOK_URL` | Empty | Optional endpoint for new-approval notifications. |
+| `PUBLIC_BASE_URL` | `http://127.0.0.1:8002` | Public base URL used to construct approval links and the inbox QR code. |
+| `APPROVAL_TTL_SECONDS` | `300` | Time in seconds before a pending approval expires. |
+| `DEMO_MODE` | `0` | Set to `1` to enable demo-only ledger tamper and restore endpoints. |
 
 ## Screenshots
 
@@ -80,7 +106,21 @@ These are simulated results from the checked-in policy fixtures and mock guard, 
 
 ## Docker
 
-**Placeholder — Docker run verification is awaiting user confirmation.** This project has not had a Docker run verified as part of this work. I will update this section after the user confirms whether the Docker run was verified.
+**Verified:** both images built, both containers started and passed the health check, and the dashboard reached the fake guard over the Docker network.
+
+From `approval-dashboard/`, start the dashboard and fake guard with:
+
+```powershell
+docker compose --profile demo up --build
+```
+
+Open <http://127.0.0.1:8002/> and run **Replay policy fixtures** in Scenario Lab. Stop the foreground Compose run with Ctrl+C, then stop the stack with:
+
+```powershell
+docker compose --profile demo down
+```
+
+Add `-v` to the `down` command to remove the saved data volume. Phone approvals do not work inside Docker because the dashboard port is published on `127.0.0.1` only. Plain `docker compose up` starts no guard; use the `demo` profile to start the fake guard.
 
 ## Tests
 
