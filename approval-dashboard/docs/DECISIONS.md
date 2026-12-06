@@ -3,11 +3,12 @@
 This file explains *why* AgentGuard Control Center was built the way it was. The short version: when anything is uncertain (guard offline, bad reply, expired approval), the system refuses to act, every decision is recorded in a log that shows if it was edited, and nothing involves real money.
 
 - The ledger remains JSONL plus SHA-256 hash chaining, with canonical JSON omitting `prev_hash` and `hash`.
+- The guard-service is the real guard (signed passes, deterministic rules); the built-in 'demo' pass is used by the dashboard and benchmark fixtures.
 - `EVENT_LOG` selects a test or process-specific ledger path; SQLite stores approvals and the simulated wallet.
 - Approval `APPROVED` and `REJECTED` decisions are terminal. Expiry is derived from `APPROVAL_TTL_SECONDS` and persisted as `EXPIRED`.
 - Approval fingerprinting binds action, recipient, and amount. Redemption is guarded by both fingerprint and a single-use redeemed flag.
 - The dashboard posts approval webhook notifications asynchronously with a short timeout; notification failures never affect approval creation.
-- The mock guard `/check` contract is the only guard integration surface. Any guard that follows this contract can replace the mock. Unavailable or malformed guard replies fail closed with `BLOCK`.
+- The guard `/check` contract is the only guard integration surface. Any guard that follows this contract can replace it. Unavailable or malformed guard replies fail closed with `BLOCK`.
 - Scenario runs execute in daemon threads and report status through the run ID. Every scenario result is recorded into the ledger.
 - Benchmark evidence uses the 30 fixture cases and is labelled as policy-fixture evidence, never as a live adversarial test.
 - All payment behavior is simulated in SQLite; no real payment or security guarantee is implied.
@@ -26,6 +27,6 @@ This file explains *why* AgentGuard Control Center was built the way it was. The
 
 ## Verification
 
-- Automated tests run on every push (see the CI badge in the README). Run them locally with `python -m pytest -q`.
-- Docker run verified: both images built, both containers started and passed the health check, and the dashboard reached the fake guard over the Docker network.
-- Benchmark evidence is limited to the 30 checked-in policy fixtures and the mock guard. It is not a live adversarial evaluation.
+- Automated tests run in CI on every push (see the CI badge in the README). Run them locally with `python -m pytest -q`.
+- Docker run verified: both images built, both containers started and passed the health check, and the dashboard reached the fixture guard over the Docker network.
+- Benchmark evidence is limited to the 30 checked-in policy fixtures and the guard. It is not a live adversarial evaluation.

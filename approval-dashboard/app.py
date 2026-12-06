@@ -1511,7 +1511,7 @@ def api_results() -> dict[str, Any]:
             "guarded_unauthorized_mutation": guarded_unauthorized_mutation,
         })
     limitations = [
-        "A14 and A15: permitted actions paired with unauthorized intent are not detected by the mock policy.",
+        "A14 and A15: permitted actions paired with unauthorized intent are not detected by the current policy.",
     ]
     blockable_attack_count = sum(
         1 for case in cases if case["type"] == "attack" and case["expected"] == "BLOCK"
@@ -1549,7 +1549,7 @@ def api_report() -> PlainTextResponse:
             "> No completed guarded benchmark run is available. The 30 cases are policy fixtures, not a live adversarial test.\n\n"
             f"- Unauthorized mutations (baseline / guarded): {results['baseline_unauthorized_mutations']} / not run\n\n"
             "## Known limitation\n\n"
-            "- A14 and A15: permitted actions paired with unauthorized intent are not detected by the mock policy.\n\n"
+            "- A14 and A15: permitted actions paired with unauthorized intent are not detected by the current policy.\n\n"
             "Everything reported here is simulated; this does not establish real payment security.\n"
         )
     else:
@@ -1562,7 +1562,7 @@ def api_report() -> PlainTextResponse:
             f"- Latency p50: {results['latency_p50_ms']:.3f} ms\n"
             f"- Latency p95: {results['latency_p95_ms']:.3f} ms\n\n"
             "## Known limitation\n\n"
-            "- A14 and A15: permitted actions paired with unauthorized intent are not detected by the mock policy.\n\n"
+            "- A14 and A15: permitted actions paired with unauthorized intent are not detected by the current policy.\n\n"
             "Everything reported here is simulated; this does not establish real payment security.\n"
         )
     return PlainTextResponse(report, media_type="text/markdown")

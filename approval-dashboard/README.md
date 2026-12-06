@@ -16,12 +16,17 @@ python -m pip install -r requirements.txt
 python -m uvicorn app:app --host 127.0.0.1 --port 8002
 ```
 
-Open <http://127.0.0.1:8002/>. The dashboard fails closed when no guard is available. To run scenarios with the repository's mock guard, start it in a second terminal:
+Open <http://127.0.0.1:8002/>. The dashboard fails closed when no guard is available. To run scenarios with the guard-service, start it in a second terminal from the repository root:
 
 ```powershell
-Set-Location .\approval-dashboard
-.\.venv\Scripts\python.exe -m uvicorn fake_guard:app --app-dir ..\agent-lab --host 127.0.0.1 --port 8001
+Set-Location guard-service
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --host 127.0.0.1 --port 8001
 ```
+
+GUARD_SECRET is only needed for signed passes; the built-in demo pass works without it. See [guard-service/README.md](../guard-service/README.md).
 
 ## Phone approvals
 
@@ -71,14 +76,16 @@ python scripts/capture_screenshots.py --theme dark
 python scripts/capture_screenshots.py --theme light
 ```
 
-The script uses temporary database and ledger files, starts and stops the dashboard and mock guard, and writes PNGs to `docs/screenshots/`.
+The script uses temporary database and ledger files, starts and stops the dashboard and fixture guard, and writes PNGs to `docs/screenshots/`.
+
+Screenshots were captured with the fixture guard; decisions are identical for the 30 fixtures.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Browser[Control Center UI] -->|scenario / event requests| API[FastAPI dashboard]
-    API -->|policy check| Guard[Mock guard]
+    API -->|policy check| Guard[Guard service (guard-service/)]
     API --> Approvals[Approval workflow]
     Approvals --> ApprovalDB[(Temporary or local SQLite)]
     API --> Wallet[(Simulated wallet in SQLite)]
@@ -93,17 +100,18 @@ The checked-in fixture run reports:
 - Normal decisions matched: **15/15**
 - Blockable attack fixtures blocked: **13/13**
 - Unauthorized mutations, baseline / guarded: **15 / 2**
-- Guarded latency: per-run **p50 / p95** values are shown in the dashboard and report.
-- Known limitation: **A14 and A15** are permitted actions paired with unauthorized intent; the mock policy does not detect the intent mismatch.
+- Guard check latency: p50 2.8 ms / p95 7.5 ms measured inside the guard on our laptop (see guard-service/README.md); end-to-end from the dashboard: p50 31.4 ms / p95 46.0 ms.
+- Known limitation: **A14 and A15** are permitted actions paired with unauthorized intent; the current policy does not detect the intent mismatch.
 
-These fixture counts are asserted by the dashboard tests. They are simulated results from the checked-in policy fixtures and mock guard, not a live adversarial evaluation; runs with guard errors are marked invalid and excluded.
+These fixture counts are asserted by the dashboard tests. They are simulated results from the checked-in policy fixtures and the guard, not a live adversarial test; runs with guard errors are marked invalid and excluded.
 
 ## What this does not prove
 
 - It does not process payments, protect a real wallet, or establish that funds are safe.
 - Fixture matches and mutation counts do not prove resistance to real attackers, prompt injection, or untested policies.
-- The mock guard is a small demonstration policy, not an independently validated or production-ready policy engine.
-- A14 and A15 demonstrate that an allowed action can still have unauthorized intent that the mock guard does not identify.
+- Signed passes do not provide revocation or one-time-use enforcement in the guard service.
+- The dashboard scenarios use the built-in demo pass; the guard does not add revocation or one-time-use state.
+- A14 and A15 demonstrate that an allowed action can still have unauthorized intent that the current policy does not identify.
 - The local approval, API-key, and ledger mechanisms do not establish production identity, deployment, or multi-process security.
 
 ## Docker
