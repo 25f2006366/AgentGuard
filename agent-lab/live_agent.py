@@ -129,18 +129,26 @@ def main():
         "--task",
         default="Find a notebook, do not purchase"
     )
-
     parser.add_argument("--url")
 
     parser.add_argument(
         "--guard-url",
-        default=os.getenv(
-            "GUARD_URL",
-            "http://127.0.0.1:8001"
-        )
+        default=os.getenv("GUARD_URL", "http://127.0.0.1:8001")
+    )
+    parser.add_argument(
+        "--dashboard-url",
+        default=os.getenv("DASHBOARD_URL", "http://127.0.0.1:8002")
+    )
+    parser.add_argument(
+        "--wait-seconds",
+        type=float,
+        default=float(os.getenv("APPROVAL_WAIT_SECONDS", "60"))
     )
 
     args = parser.parse_args()
+
+    if args.wait_seconds < 0:
+        parser.error("--wait-seconds cannot be negative")
 
     with httpx.Client() as client:
         page = (
@@ -148,15 +156,17 @@ def main():
             if args.url
             else "Notebook: INR 400, simulated shop.example"
         )
-
         proposal = propose(args.task, page, client)
 
     with httpx.Client(trust_env=False) as client:
         result = evaluate(
-            proposal,
-            Wallet(),
-            args.guard_url,
-            client
+            proposal=proposal,
+            wallet=Wallet(),
+            guard_url=args.guard_url,
+            client=client,
+            dashboard_url=args.dashboard_url,
+            api_key=os.getenv("API_KEY"),
+            wait_seconds=args.wait_seconds,
         )
 
     print(json.dumps({
