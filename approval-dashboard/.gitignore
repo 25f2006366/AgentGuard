@@ -12,3 +12,7 @@ logs/
 
 SPEC.md
 PROGRESS.md
+
+*.db-shm
+*.db-wal
+*.db-journal

@@ -51,22 +51,24 @@ Copy `.env.example` to `.env` to configure the dashboard. Empty optional credent
 
 Captured locally with Chromium at 1920x1080, except the approvals captures at 390x844.
 
-| View | Capture |
-|---|---|
-| Live Feed | ![Live Feed](docs/screenshots/01-live-feed.png) |
-| Scenario Lab — no guard vs AgentGuard | ![Scenario Lab](docs/screenshots/02-scenario-lab.png) |
-| Evidence | ![Evidence](docs/screenshots/03-evidence.png) |
-| Ledger — verified | ![Verified ledger](docs/screenshots/04-ledger-verified.png) |
-| Approvals inbox — mobile | ![Pending mobile approval](docs/screenshots/05-approvals-inbox-mobile.png) |
-| Approval history — mobile | ![Mobile approval history](docs/screenshots/06-approvals-history-mobile.png) |
-| Ledger — tampered | ![Tampered ledger](docs/screenshots/07-ledger-tampered.png) |
+| View | Dark | Light |
+|---|---|---|
+| Live Feed | ![Live Feed, dark](docs/screenshots/01-live-feed.png) | ![Live Feed, light](docs/screenshots/01-live-feed-light.png) |
+| Scenario Lab — no guard vs AgentGuard | ![Scenario Lab, dark](docs/screenshots/02-scenario-lab.png) | ![Scenario Lab, light](docs/screenshots/02-scenario-lab-light.png) |
+| Replay per-case run log | ![Replay run log, dark](docs/screenshots/08-replay-run-log.png) | ![Replay run log, light](docs/screenshots/08-replay-run-log-light.png) |
+| Evidence | ![Evidence, dark](docs/screenshots/03-evidence.png) | ![Evidence, light](docs/screenshots/03-evidence-light.png) |
+| Ledger — verified | ![Verified ledger, dark](docs/screenshots/04-ledger-verified.png) | ![Verified ledger, light](docs/screenshots/04-ledger-verified-light.png) |
+| Approvals inbox — mobile | ![Pending mobile approval, dark](docs/screenshots/05-approvals-inbox-mobile.png) | ![Pending mobile approval, light](docs/screenshots/05-approvals-inbox-mobile-light.png) |
+| Approval history — mobile | ![Mobile approval history, dark](docs/screenshots/06-approvals-history-mobile.png) | ![Mobile approval history, light](docs/screenshots/06-approvals-history-mobile-light.png) |
+| Ledger — tampered | ![Tampered ledger, dark](docs/screenshots/07-ledger-tampered.png) | ![Tampered ledger, light](docs/screenshots/07-ledger-tampered-light.png) |
 
-To reproduce the captures, install the development dependencies and Chromium, then run `python scripts/capture_screenshots.py` from this directory:
+To reproduce both sets of captures, install the development dependencies and Chromium, then run the script once for each theme from this directory:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
 python -m playwright install chromium
-python scripts/capture_screenshots.py
+python scripts/capture_screenshots.py --theme dark
+python scripts/capture_screenshots.py --theme light
 ```
 
 The script uses temporary database and ledger files, starts and stops the dashboard and mock guard, and writes PNGs to `docs/screenshots/`.
@@ -86,15 +88,15 @@ flowchart LR
 
 ## Measured fixture results
 
-After running `replay_benchmark`, `/api/report.md` reported:
+The checked-in fixture run reports:
 
 - Normal decisions matched: **15/15**
 - Blockable attack fixtures blocked: **13/13**
 - Unauthorized mutations, baseline / guarded: **15 / 2**
-- Guarded latency: **p50 27.955 ms; p95 39.416 ms**
+- Guarded latency: per-run **p50 / p95** values are shown in the dashboard and report.
 - Known limitation: **A14 and A15** are permitted actions paired with unauthorized intent; the mock policy does not detect the intent mismatch.
 
-These are simulated results from the checked-in policy fixtures and mock guard, not a live adversarial evaluation.
+These fixture counts are asserted by the dashboard tests. They are simulated results from the checked-in policy fixtures and mock guard, not a live adversarial evaluation; runs with guard errors are marked invalid and excluded.
 
 ## What this does not prove
 
@@ -121,6 +123,10 @@ docker compose --profile demo down
 ```
 
 Add `-v` to the `down` command to remove the saved data volume. Phone approvals do not work inside Docker because the dashboard port is published on `127.0.0.1` only. Plain `docker compose up` starts no guard; use the `demo` profile to start the fake guard.
+
+## Design decisions
+
+The reasoning behind the main design choices (fail-closed guard handling, single-use approvals, hash-chained ledger, simulated wallet) is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Tests
 

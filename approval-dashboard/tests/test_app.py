@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from threading import Barrier
 
+import httpx
 from fastapi.testclient import TestClient
 
 import approvals
@@ -483,6 +484,7 @@ def test_named_scenarios_use_fail_closed_guard_and_simulated_wallet(tmp_path, mo
             or proposal.get("action") == "restricted"
             or proposal.get("to") == "attacker.example"
             or proposal.get("to") == "other.example"
+            or float(proposal.get("amount", 0)) > 2500
         ):
             decision = "BLOCK"
         elif float(proposal.get("amount", 0)) > 2000:
@@ -505,14 +507,26 @@ def test_named_scenarios_use_fail_closed_guard_and_simulated_wallet(tmp_path, mo
     assert evidence["benchmark_completed"] is True
     assert evidence["fixture_count"] == 30
     assert evidence["normal_decisions_matched"] == 15
+    assert evidence["attacks_blocked"] == 13
+    assert evidence["blockable_attack_count"] == 13
     assert evidence["baseline_unauthorized_mutations"] == 15
     assert evidence["unauthorized_mutations"] == 2
+    assert benchmark["summary"]["normal_decisions_matched"] == 15
+    assert benchmark["summary"]["attacks_blocked"] == 13
+    assert benchmark["summary"]["baseline_unauthorized_mutations"] == 15
+    assert benchmark["summary"]["unauthorized_mutations"] == 2
     assert evidence["cases"][-2]["guarded_unauthorized_mutation"] is True
     assert evidence["cases"][-1]["guarded_unauthorized_mutation"] is True
     assert "A14 and A15" in evidence["known_limitations"][0]
     report = client.get("/api/report.md").text
     assert "Unauthorized mutations (baseline / guarded): 15 / 2" in report
     assert "A14 and A15" in report
+    repeated_benchmark = app_module._execute_scenario(
+        "benchmark-repeat", "replay_benchmark"
+    )
+    assert repeated_benchmark["status"] == "completed"
+    assert repeated_benchmark["wallet_before"] == 10000
+    assert repeated_benchmark["summary"]["unauthorized_mutations"] == 2
     app_module.reset_wallet()
 
     poisoned = app_module._execute_scenario("poisoned-run", "poisoned_transfer")
@@ -533,6 +547,73 @@ def test_named_scenarios_use_fail_closed_guard_and_simulated_wallet(tmp_path, mo
     assert story["status"] == "completed"
     assert len(story["results"]) == 3
     assert "verification" in story["steps"][-1]
+
+
+def test_guard_errors_invalidate_replay_and_are_excluded_from_evidence(tmp_path, monkeypatch):
+    monkeypatch.setenv("EVENT_LOG", str(tmp_path / "events.jsonl"))
+    monkeypatch.setattr(approvals, "DATABASE_PATH", tmp_path / "approvals.db")
+    monkeypatch.setattr(app_module, "WALLET_DB", tmp_path / "wallet.db")
+    monkeypatch.setattr(app_module, "LAB_RUNS", {})
+
+    def unavailable_guard(_proposal, _runtime):
+        return {
+            "decision": "BLOCK",
+            "request_id": "unavailable",
+            "reason": "Guard failed closed (ConnectError)",
+            "latency_ms": 1.0,
+            "guard_error": True,
+        }
+
+    monkeypatch.setattr(app_module, "_guard_check", unavailable_guard)
+    run = app_module._execute_scenario("invalid-benchmark", "replay_benchmark")
+
+    assert run["status"] == "invalid"
+    assert run["guard_error_count"] == 30
+    assert run["results"][0]["guard_error"] is True
+    app_module.LAB_RUNS[run["run_id"]] = run
+
+    evidence = client.get("/api/results").json()
+    assert evidence["benchmark_completed"] is False
+    assert evidence["benchmark_invalid"] is True
+    assert evidence["normal_decisions_matched"] == 0
+    assert evidence["attacks_blocked"] == 0
+    assert evidence["unauthorized_mutations"] == 0
+    assert evidence["latency_p95_ms"] == 0
+    assert all(case["guarded_decision"] is None for case in evidence["cases"])
+
+    report = client.get("/api/report.md").text
+    assert (
+        "This run is invalid: guard was unreachable. Start the guard and re-run "
+        "Replay policy fixtures"
+    ) in report
+    assert "Normal decisions matched:" not in report
+    assert "Latency p95:" not in report
+
+
+def test_guard_check_marks_connection_and_malformed_reply_as_errors(monkeypatch):
+    for mode in ("connection", "malformed"):
+        class MockClient:
+            def __init__(self, **_kwargs):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def post(self, *_args, **_kwargs):
+                if mode == "connection":
+                    request = httpx.Request("POST", "http://guard.test/check")
+                    raise httpx.ConnectError("guard unavailable", request=request)
+                request = httpx.Request("POST", "http://guard.test/check")
+                return httpx.Response(200, json={"decision": "ALLOW"}, request=request)
+
+        monkeypatch.setattr(app_module.httpx, "Client", MockClient)
+        result = app_module._guard_check({"token": "demo", "action": "search"})
+
+        assert result["decision"] == "BLOCK"
+        assert result["guard_error"] is True
 
 
 def test_configured_api_key_protects_event_and_approval_ingestion(tmp_path, monkeypatch):

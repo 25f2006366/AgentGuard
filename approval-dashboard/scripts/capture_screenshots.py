@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 import re
@@ -135,7 +136,13 @@ def _wait_for_new_approval(page: Page, previous_ids: set[str]) -> str:
     raise TimeoutError("The over-limit scenario did not create a pending approval.")
 
 
-def _capture_demo(base_url: str, guard_port: int) -> None:
+def _screenshot_path(name: str, theme: str) -> Path:
+    path = Path(name)
+    suffix = "-light" if theme == "light" else ""
+    return SCREENSHOTS_DIR / f"{path.stem}{suffix}{path.suffix}"
+
+
+def _capture_demo(base_url: str, guard_port: int, theme: str) -> None:
     SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="agentguard-capture-") as temporary_directory:
         temporary_path = Path(temporary_directory)
@@ -182,8 +189,16 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=True)
                 try:
-                    page = browser.new_page(viewport={"width": 1920, "height": 1080})
+                    page = browser.new_page(
+                        viewport={"width": 1920, "height": 1080},
+                        color_scheme=theme,
+                    )
                     page.goto(base_url, wait_until="domcontentloaded")
+                    page.wait_for_function(
+                        "(theme) => document.documentElement.dataset.theme === theme",
+                        arg=theme,
+                        timeout=5_000,
+                    )
                     page.locator("#connection-chip.online").wait_for(timeout=30_000)
 
                     page.locator(".tab[data-tab='lab']").click()
@@ -202,7 +217,7 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
 
                     _switch_tab(page, "feed")
                     page.locator("#events-table tr").first.wait_for()
-                    page.screenshot(path=str(SCREENSHOTS_DIR / "01-live-feed.png"))
+                    page.screenshot(path=str(_screenshot_path("01-live-feed.png", theme)))
 
                     _switch_tab(page, "lab")
                     _run_scenario(page, "No guard vs AgentGuard", "side by side")
@@ -212,17 +227,22 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                         "heading", name="AgentGuard", exact=True
                     ).wait_for()
                     page.locator("#side-by-side").scroll_into_view_if_needed()
-                    page.screenshot(path=str(SCREENSHOTS_DIR / "02-scenario-lab.png"))
+                    page.screenshot(path=str(_screenshot_path("02-scenario-lab.png", theme)))
+
+                    _run_scenario(page, "Replay policy fixtures", "replay benchmark")
+                    page.locator("#run-steps .run-case-row").first.wait_for()
+                    page.locator("#run-view").scroll_into_view_if_needed()
+                    page.screenshot(path=str(_screenshot_path("08-replay-run-log.png", theme)))
 
                     _switch_tab(page, "evidence")
                     page.locator("#evidence-content:not([hidden])").wait_for()
-                    page.screenshot(path=str(SCREENSHOTS_DIR / "03-evidence.png"))
+                    page.screenshot(path=str(_screenshot_path("03-evidence.png", theme)))
 
                     _switch_tab(page, "ledger")
                     page.locator("#verify-status").wait_for()
                     page.locator("#verify-ledger").click()
                     page.get_by_text("Intact", exact=True).wait_for()
-                    page.screenshot(path=str(SCREENSHOTS_DIR / "04-ledger-verified.png"))
+                    page.screenshot(path=str(_screenshot_path("04-ledger-verified.png", theme)))
 
                     _stop_process(dashboard)
                     processes.remove(dashboard)
@@ -250,8 +270,16 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                     _start_scenario(page, "Over-limit purchase", "over limit")
                     approval_id = _wait_for_new_approval(page, previous_ids)
 
-                    mobile_page = browser.new_page(viewport={"width": 390, "height": 844})
+                    mobile_page = browser.new_page(
+                        viewport={"width": 390, "height": 844},
+                        color_scheme=theme,
+                    )
                     mobile_page.goto(f"{base_url}/inbox", wait_until="domcontentloaded")
+                    mobile_page.wait_for_function(
+                        "(theme) => document.documentElement.dataset.theme === theme",
+                        arg=theme,
+                        timeout=5_000,
+                    )
                     mobile_page.locator("#connection-chip.online").wait_for(timeout=30_000)
                     _switch_tab(mobile_page, "inbox")
                     pending_card = mobile_page.locator(
@@ -260,7 +288,7 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                     pending_card.wait_for(timeout=30_000)
                     pending_card.scroll_into_view_if_needed()
                     mobile_page.screenshot(
-                        path=str(SCREENSHOTS_DIR / "05-approvals-inbox-mobile.png")
+                        path=str(_screenshot_path("05-approvals-inbox-mobile.png", theme))
                     )
 
                     approve_button = pending_card.locator(".hold-button")
@@ -282,7 +310,7 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                     approved_row.wait_for(timeout=30_000)
                     approved_row.scroll_into_view_if_needed()
                     mobile_page.screenshot(
-                        path=str(SCREENSHOTS_DIR / "06-approvals-history-mobile.png")
+                        path=str(_screenshot_path("06-approvals-history-mobile.png", theme))
                     )
                     _wait_for_run(page, "over limit")
 
@@ -299,7 +327,7 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                     page.locator("#connection-chip.online").wait_for(timeout=30_000)
                     _switch_tab(page, "ledger")
                     page.get_by_text("Tampered", exact=True).wait_for(timeout=30_000)
-                    page.screenshot(path=str(SCREENSHOTS_DIR / "07-ledger-tampered.png"))
+                    page.screenshot(path=str(_screenshot_path("07-ledger-tampered.png", theme)))
 
                     restore_response = page.request.post(f"{base_url}/api/demo/restore")
                     if not restore_response.ok:
@@ -319,12 +347,15 @@ def _capture_demo(base_url: str, guard_port: int) -> None:
                 _stop_process(process)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Capture dashboard screenshots.")
+    parser.add_argument("--theme", choices=("dark", "light"), default="dark")
+    args = parser.parse_args(argv)
     guard_port = _free_port()
     dashboard_port = _free_port()
     while dashboard_port == guard_port:
         dashboard_port = _free_port()
-    _capture_demo(f"http://127.0.0.1:{dashboard_port}", guard_port)
+    _capture_demo(f"http://127.0.0.1:{dashboard_port}", guard_port, args.theme)
     for path in sorted(SCREENSHOTS_DIR.glob("*.png")):
         print(path.name)
 

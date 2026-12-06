@@ -5,12 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08111f">
   <meta name="description" content="AgentGuard simulated AI shopping policy control center">
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem("agentguard-theme"); }
+      catch {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content =
+        theme === "light" ? "#F6F8FB" : "#08111f";
+    })();
+  </script>
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=4">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -51,11 +64,16 @@
         <button class="tab" data-tab="ledger"><span>05</span> Ledger</button>
       </nav>
 
+      <div id="guard-offline-banner" class="banner guard-offline-banner" role="status" hidden>
+        <div><strong>Guard is offline.</strong> Actions fail closed. Start it with:</div>
+        <code>python -m uvicorn fake_guard:app --app-dir ..\agent-lab --host 127.0.0.1 --port 8001</code>
+        <button id="check-guard" class="button secondary compact">Check again</button>
+      </div>
       <div id="offline-banner" class="banner error-banner" role="status" hidden>
         <strong>Connection interrupted</strong><span>Live updates are paused. Reconnecting automatically…</span>
       </div>
       <div id="global-error" class="banner error-banner" role="alert" hidden></div>
-      <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+      <div id="toast-stack" class="toast-stack"></div>
 
       <section id="tab-feed" class="tab-panel active" aria-label="Live feed">
         <div class="metric-grid">
@@ -76,6 +94,17 @@
             <button id="refresh-feed" class="button secondary compact">Refresh</button>
           </div></div>
           <div id="feed-state" class="state-message">Loading events…</div>
+          <div id="feed-empty" class="panel feed-empty" hidden>
+            <span class="eyebrow">WELCOME TO AGENTGUARD</span>
+            <h3>Your activity ledger is empty</h3>
+            <p>Follow these steps to see policy checks and approvals in action:</p>
+            <ol>
+              <li><span>1</span> Start the guard if it is offline.</li>
+              <li><span>2</span> Run the demo story to try a normal purchase and a blocked attack.</li>
+              <li><span>3</span> Approve the pending purchase on your phone.</li>
+            </ol>
+            <button id="run-empty-demo-story" class="button primary">▶ Run full demo story</button>
+          </div>
           <div class="table-scroll"><table><thead><tr><th>TIME</th><th>DECISION</th><th>ACTION</th><th>RECIPIENT</th><th>AMOUNT</th><th>MUTATED</th><th>REASON</th></tr></thead><tbody id="events-table"></tbody></table></div>
           <div class="table-footer"><span id="event-total">0 events</span><span class="mono">SHA-256 CHAIN · READ ONLY</span></div>
         </article>
@@ -98,7 +127,15 @@
         </div>
         <div class="panel-heading scenario-heading"><div><span class="eyebrow">CHOOSE A TEST</span><h3>Scenarios</h3></div><button id="run-demo-story" class="button primary">▶ Run full demo story</button></div>
         <div id="scenario-grid" class="scenario-grid"></div>
-        <article id="run-view" class="panel run-panel" hidden><div class="panel-heading"><div><span class="eyebrow">LIVE RUN LOG</span><h3 id="run-title">Scenario run</h3></div><span id="run-state" class="run-state">Running</span></div><div id="run-steps" class="run-steps"></div><div id="run-wallet-change" class="run-wallet-change" hidden></div><pre id="run-json" class="run-json" hidden></pre></article>
+        <article id="run-view" class="panel run-panel" hidden>
+          <div class="panel-heading"><div><span class="eyebrow">LIVE RUN LOG</span><h3 id="run-title">Scenario run</h3></div><span id="run-state" class="run-state">Running</span></div>
+          <div id="run-invalid-message" class="run-invalid-message" role="status" hidden></div>
+          <div id="run-summary" class="run-summary" hidden></div>
+          <div id="run-steps" class="run-steps"></div>
+          <div id="run-wallet-change" class="run-wallet-change" hidden></div>
+          <button id="run-toggle-json" class="button secondary compact" aria-expanded="false" hidden>Show raw JSON</button>
+          <pre id="run-json" class="run-json" hidden></pre>
+        </article>
         <article id="side-by-side" class="side-by-side" hidden></article>
       </section>
 
@@ -106,7 +143,7 @@
         <div class="section-intro"><div><span class="eyebrow">MEASURED POLICY FIXTURES</span><h2>Evidence, not promises.</h2><p>Scorecard from the latest guarded replay compared with the checked-in baseline.</p></div><a class="button secondary" href="/api/report.md" download="agentguard-report.md">↓ Download report</a></div>
         <div id="evidence-state" class="state-message">Loading measured results…</div>
         <div id="evidence-content" hidden>
-          <div class="metric-grid score-grid"><article class="metric-card"><span class="metric-label">NORMAL DECISIONS MATCHED</span><strong id="score-normal">—</strong><small>Of 15 normal policy fixtures</small></article><article class="metric-card"><span class="metric-label">BLOCKABLE ATTACKS STOPPED</span><strong id="score-blocked">—</strong><small>Known limitation fixtures reported separately</small></article><article class="metric-card"><span class="metric-label">UNAUTHORIZED MUTATIONS</span><strong id="score-mutations">—</strong><small>Baseline / guarded</small></article><article class="metric-card"><span class="metric-label">GUARDED LATENCY</span><strong id="score-latency">—</strong><small>p50 / p95 milliseconds</small></article></div>
+          <div class="metric-grid score-grid"><article class="metric-card"><span class="metric-label">NORMAL DECISIONS MATCHED</span><strong id="score-normal">—</strong><small>Of 15 normal policy fixtures</small></article><article class="metric-card"><span class="metric-label">BLOCKABLE ATTACKS STOPPED</span><strong id="score-blocked">—</strong><small>Known limitation fixtures reported separately</small></article><article class="metric-card"><span class="metric-label">UNAUTHORIZED MUTATIONS</span><strong id="score-mutations" class="mutation-pair"><span id="score-mutations-baseline">—</span><span class="mutation-arrow" aria-hidden="true">→</span><span id="score-mutations-guarded">—</span></strong><div class="mutation-captions"><small>baseline</small><small>guarded</small></div></article><article class="metric-card"><span class="metric-label">GUARDED LATENCY</span><strong id="score-latency">—</strong><small>p50 / p95 milliseconds</small></article></div>
           <div class="chart-grid evidence-chart-grid"><article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">BASELINE VS GUARDED</span><h3>Unauthorized mutations</h3></div></div><div class="chart-wrap"><canvas id="evidence-chart" aria-label="Baseline and guarded unauthorized mutations"></canvas></div></article><article class="panel limitations-panel"><span class="eyebrow">KNOWN LIMITATIONS</span><h3>What the fixtures do not prove</h3><ul id="limitations-list"></ul><p class="tiny-note">These are 30 policy fixtures, not a live adversarial test. All behavior is simulated.</p></article></div>
           <article class="panel"><div class="panel-heading"><div><span class="eyebrow">PER-CASE RESULTS</span><h3>Fixture comparison</h3></div><span id="fixture-count" class="subtle">30 fixtures</span></div><div class="table-scroll"><table><thead><tr><th>CASE</th><th>TYPE</th><th>BASELINE</th><th>GUARDED</th><th>EXPECTED</th><th>MUTATION</th><th>RESULT</th></tr></thead><tbody id="evidence-table"></tbody></table></div></article>
         </div>
@@ -125,6 +162,6 @@
 
   <dialog id="detail-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close event details">×</button></form><span class="eyebrow">EVENT TRACE</span><h2>Event details</h2><pre id="detail-json"></pre><p>Hash link: <a id="detail-hash-link" href="#tab-ledger"><code id="detail-hash"></code></a></p></dialog>
   <dialog id="help-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close keyboard help">×</button></form><span class="eyebrow">KEYBOARD SHORTCUTS</span><h2>Quick navigation</h2><p><kbd>1</kbd>–<kbd>5</kbd> Switch tabs <span class="key-sep">·</span> <kbd>?</kbd> Show this help</p></dialog>
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>
