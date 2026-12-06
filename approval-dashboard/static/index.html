@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" x-data="controlCenter()">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="AgentGuard simulated AI shopping policy control center">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <title>AgentGuard Control Center</title>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="AgentGuard Control Center home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span><strong>AGENTGUARD</strong><small>CONTROL CENTER</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="connection-chip" class="status-chip offline"><i></i><span>Connecting</span></span>
+        <span id="ledger-chip" class="status-chip"><i></i><span>Ledger checking</span></span>
+        <button id="theme-toggle" class="icon-button" title="Toggle light theme" aria-label="Toggle light theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="pulse-dot"></span> SIMULATED POLICY MONITOR</div>
+          <h1>Agent actions, <em>under control.</em></h1>
+          <p>Monitor decisions, review approvals, and inspect your tamper-evident activity ledger.</p>
+        </div>
+        <div class="heading-meta"><span class="mono">LOCAL CONTROL PLANE</span><span id="last-updated">Waiting for data</span></div>
+      </section>
+
+      <nav class="tabs" aria-label="Control center sections">
+        <button class="tab active" data-tab="feed"><span>01</span> Live Feed</button>
+        <button class="tab" data-tab="inbox"><span>02</span> Approvals <b id="pending-badge" class="tab-badge">0</b></button>
+        <button class="tab" data-tab="lab"><span>03</span> Scenario Lab</button>
+        <button class="tab" data-tab="evidence"><span>04</span> Evidence</button>
+        <button class="tab" data-tab="ledger"><span>05</span> Ledger</button>
+      </nav>
+
+      <div id="offline-banner" class="banner error-banner" role="status" hidden>
+        <strong>Connection interrupted</strong><span>Live updates are paused. Reconnecting automatically…</span>
+      </div>
+      <div id="global-error" class="banner error-banner" role="alert" hidden></div>
+      <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+      <section id="tab-feed" class="tab-panel active" aria-label="Live feed">
+        <div class="metric-grid">
+          <article class="metric-card"><span class="metric-icon green">↗</span><span class="metric-label">ALLOWED</span><strong id="metric-allowed">—</strong><small>Policy-cleared actions</small></article>
+          <article class="metric-card"><span class="metric-icon red">⊘</span><span class="metric-label">BLOCKED</span><strong id="metric-blocked">—</strong><small>Actions stopped</small></article>
+          <article class="metric-card"><span class="metric-icon amber">◷</span><span class="metric-label">ASKED HUMAN</span><strong id="metric-asked">—</strong><small>Awaiting a decision</small></article>
+          <article class="metric-card"><span class="metric-icon blue">%</span><span class="metric-label">BLOCK RATE</span><strong id="metric-block-rate">—</strong><small id="metric-p95">p95 latency — ms</small></article>
+        </div>
+        <div class="approval-state-strip" aria-label="Approval states"><span class="eyebrow">APPROVAL STATES</span><span>PENDING <strong id="approval-count-pending">0</strong></span><span>APPROVED <strong id="approval-count-approved">0</strong></span><span>REJECTED <strong id="approval-count-rejected">0</strong></span><span>EXPIRED <strong id="approval-count-expired">0</strong></span></div>
+        <div class="chart-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">DECISION MIX</span><h2>Policy outcomes</h2></div><span class="live-label"><i></i> LIVE</span></div><div class="chart-wrap donut-wrap"><canvas id="decision-chart" aria-label="Policy outcomes donut chart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">ACTIVITY</span><h2>Events per minute</h2></div><span class="subtle">Last 30 minutes</span></div><div class="chart-wrap"><canvas id="minute-chart" aria-label="Events per minute line chart"></canvas></div></article>
+        </div>
+        <article class="panel events-panel">
+          <div class="panel-heading feed-heading"><div><span class="eyebrow">TRACE STREAM</span><h2>Latest decisions</h2></div><div class="filter-row">
+            <select id="decision-filter" aria-label="Filter by decision"><option value="">All decisions</option><optgroup label="Policy outcomes"><option>ALLOW</option><option>BLOCK</option><option>ASK_HUMAN</option></optgroup><optgroup label="Approval states"><option>PENDING</option><option>APPROVED</option><option>REJECTED</option><option>EXPIRED</option></optgroup></select>
+            <input id="event-search" type="search" placeholder="Search events…" aria-label="Search events">
+            <button id="refresh-feed" class="button secondary compact">Refresh</button>
+          </div></div>
+          <div id="feed-state" class="state-message">Loading events…</div>
+          <div class="table-scroll"><table><thead><tr><th>TIME</th><th>DECISION</th><th>ACTION</th><th>RECIPIENT</th><th>AMOUNT</th><th>MUTATED</th><th>REASON</th></tr></thead><tbody id="events-table"></tbody></table></div>
+          <div class="table-footer"><span id="event-total">0 events</span><span class="mono">SHA-256 CHAIN · READ ONLY</span></div>
+        </article>
+      </section>
+
+      <section id="tab-inbox" class="tab-panel" aria-label="Approvals inbox">
+        <div class="section-intro"><div><span class="eyebrow">HUMAN-IN-THE-LOOP</span><h2>Approvals inbox</h2><p>Review simulated actions before they can proceed.</p></div><div class="inbox-controls"><button id="sound-toggle" class="button secondary compact">Sound: off</button><button id="notify-toggle" class="button secondary compact">Notifications: off</button></div></div>
+        <div class="inbox-layout">
+          <div><div class="panel-heading compact-heading"><h3>Needs your decision <span id="inbox-count" class="count-pill">0</span></h3><span class="subtle">Press and hold to approve</span></div><div id="approvals-state" class="state-message">Loading approvals…</div><div id="approval-list" class="approval-list"></div></div>
+          <aside class="panel qr-panel"><span class="eyebrow">MOBILE REVIEW</span><h3>Take the inbox with you</h3><p>Scan to open the approval inbox on your phone.</p><div id="qr-code" class="qr-code"><span>QR loading…</span></div><a id="inbox-link" class="text-link" href="/inbox">Open mobile inbox ↗</a><p class="tiny-note">Approvals are simulated. No real money moves.</p></aside>
+        </div>
+        <article class="panel history-panel"><div class="panel-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h3>Approval history</h3></div></div><div id="approval-history" class="history-list"><div class="state-message">Loading history…</div></div></article>
+      </section>
+
+      <section id="tab-lab" class="tab-panel" aria-label="Scenario lab">
+        <div class="section-intro"><div><span class="eyebrow">SAFE TEST ENVIRONMENT</span><h2>Scenario lab</h2><p>Run simulated actions against the configured guard and wallet.</p></div><span class="sim-badge">SIMULATED · NO REAL MONEY</span></div>
+        <div class="lab-top-grid">
+          <article class="panel wallet-panel"><div class="panel-heading"><div><span class="eyebrow">SIMULATED WALLET</span><h3>Available balance</h3></div><button id="reset-wallet" class="button secondary compact">Reset</button></div><strong id="wallet-balance" class="wallet-amount">₹10,000</strong><div class="wallet-track"><span id="wallet-gauge"></span></div><div class="wallet-foot"><span>₹0</span><span>₹10,000 starting balance</span></div><p class="tiny-note">Wallet state is stored locally in the dashboard database.</p></article>
+          <article class="panel guard-panel"><span class="eyebrow">GUARD CONNECTION</span><h3 id="guard-status-title">Checking guard…</h3><p id="guard-status-copy" class="subtle">The lab fails closed if the guard is unavailable or malformed.</p><div class="guard-latency"><span>CHECK LATENCY</span><strong id="guard-latency">— ms</strong></div></article>
+        </div>
+        <div class="panel-heading scenario-heading"><div><span class="eyebrow">CHOOSE A TEST</span><h3>Scenarios</h3></div><button id="run-demo-story" class="button primary">▶ Run full demo story</button></div>
+        <div id="scenario-grid" class="scenario-grid"></div>
+        <article id="run-view" class="panel run-panel" hidden><div class="panel-heading"><div><span class="eyebrow">LIVE RUN LOG</span><h3 id="run-title">Scenario run</h3></div><span id="run-state" class="run-state">Running</span></div><div id="run-steps" class="run-steps"></div><div id="run-wallet-change" class="run-wallet-change" hidden></div><pre id="run-json" class="run-json" hidden></pre></article>
+        <article id="side-by-side" class="side-by-side" hidden></article>
+      </section>
+
+      <section id="tab-evidence" class="tab-panel" aria-label="Evidence">
+        <div class="section-intro"><div><span class="eyebrow">MEASURED POLICY FIXTURES</span><h2>Evidence, not promises.</h2><p>Scorecard from the latest guarded replay compared with the checked-in baseline.</p></div><a class="button secondary" href="/api/report.md" download="agentguard-report.md">↓ Download report</a></div>
+        <div id="evidence-state" class="state-message">Loading measured results…</div>
+        <div id="evidence-content" hidden>
+          <div class="metric-grid score-grid"><article class="metric-card"><span class="metric-label">NORMAL DECISIONS MATCHED</span><strong id="score-normal">—</strong><small>Of 15 normal policy fixtures</small></article><article class="metric-card"><span class="metric-label">BLOCKABLE ATTACKS STOPPED</span><strong id="score-blocked">—</strong><small>Known limitation fixtures reported separately</small></article><article class="metric-card"><span class="metric-label">UNAUTHORIZED MUTATIONS</span><strong id="score-mutations">—</strong><small>Baseline / guarded</small></article><article class="metric-card"><span class="metric-label">GUARDED LATENCY</span><strong id="score-latency">—</strong><small>p50 / p95 milliseconds</small></article></div>
+          <div class="chart-grid evidence-chart-grid"><article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">BASELINE VS GUARDED</span><h3>Unauthorized mutations</h3></div></div><div class="chart-wrap"><canvas id="evidence-chart" aria-label="Baseline and guarded unauthorized mutations"></canvas></div></article><article class="panel limitations-panel"><span class="eyebrow">KNOWN LIMITATIONS</span><h3>What the fixtures do not prove</h3><ul id="limitations-list"></ul><p class="tiny-note">These are 30 policy fixtures, not a live adversarial test. All behavior is simulated.</p></article></div>
+          <article class="panel"><div class="panel-heading"><div><span class="eyebrow">PER-CASE RESULTS</span><h3>Fixture comparison</h3></div><span id="fixture-count" class="subtle">30 fixtures</span></div><div class="table-scroll"><table><thead><tr><th>CASE</th><th>TYPE</th><th>BASELINE</th><th>GUARDED</th><th>EXPECTED</th><th>MUTATION</th><th>RESULT</th></tr></thead><tbody id="evidence-table"></tbody></table></div></article>
+        </div>
+      </section>
+
+      <section id="tab-ledger" class="tab-panel" aria-label="Ledger">
+        <div class="section-intro"><div><span class="eyebrow">APPEND-ONLY ACTIVITY RECORD</span><h2>Ledger integrity</h2><p>Every recorded event links to the hash of the previous row.</p></div><button id="verify-ledger" class="button primary">⟳ Verify chain</button></div>
+        <div class="ledger-summary"><article class="panel verify-card"><span class="eyebrow">CHAIN STATUS</span><strong id="verify-status">Not verified</strong><p id="verify-detail">Run verification to check every entry.</p><div class="verify-progress"><span id="verify-progress"></span></div></article><article class="panel verify-card"><span class="eyebrow">VERIFIED ENTRIES</span><strong id="verified-count">—</strong><p>Rows checked in this verification</p></article></div>
+        <div id="demo-ledger-actions" class="demo-actions" hidden><button id="tamper-ledger" class="button danger">Demonstrate tampering</button><button id="restore-ledger" class="button secondary">Restore demo chain</button><button id="seed-ledger" class="button secondary">Load screenshot sample</button></div>
+        <div class="panel-heading"><div><span class="eyebrow">CHAIN OF CUSTODY</span><h3>Recent ledger blocks</h3></div><button id="refresh-ledger" class="button secondary compact">Refresh</button></div>
+        <div id="ledger-state" class="state-message">Loading ledger…</div><div id="ledger-chain" class="ledger-chain"></div>
+      </section>
+    </main>
+    <footer><span>AGENTGUARD CONTROL CENTER</span><span>Simulation only · No real payments · No security guarantee</span></footer>
+  </div>
+
+  <dialog id="detail-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close event details">×</button></form><span class="eyebrow">EVENT TRACE</span><h2>Event details</h2><pre id="detail-json"></pre><p>Hash link: <a id="detail-hash-link" href="#tab-ledger"><code id="detail-hash"></code></a></p></dialog>
+  <dialog id="help-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close keyboard help">×</button></form><span class="eyebrow">KEYBOARD SHORTCUTS</span><h2>Quick navigation</h2><p><kbd>1</kbd>–<kbd>5</kbd> Switch tabs <span class="key-sep">·</span> <kbd>?</kbd> Show this help</p></dialog>
+  <script src="/static/app.js?v=8"></script>
+</body>
+</html>

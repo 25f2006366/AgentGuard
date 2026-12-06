@@ -1,0 +1,11 @@
+{
+  "name": "AgentGuard Control Center",
+  "short_name": "AgentGuard",
+  "start_url": "/inbox",
+  "display": "standalone",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

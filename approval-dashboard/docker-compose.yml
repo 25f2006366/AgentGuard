@@ -1,0 +1,45 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      API_KEY: ${API_KEY:-}
+      APPROVALS_DB: /data/approvals.db
+      APPROVER_PIN: ${APPROVER_PIN:-}
+      APPROVAL_TTL_SECONDS: ${APPROVAL_TTL_SECONDS:-300}
+      DEMO_MODE: ${DEMO_MODE:-0}
+      EVENT_LOG: /data/events.jsonl
+      GUARD_URL: http://fake-guard:8001
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://127.0.0.1:8002}
+      WALLET_DB: /data/wallet.db
+    ports:
+      - "127.0.0.1:8002:8002"
+    volumes:
+      - dashboard-data:/data
+      - ../agent-lab/benchmark/cases.json:/agent-lab/benchmark/cases.json:ro
+      - ../agent-lab/results/baseline.csv:/agent-lab/results/baseline.csv:ro
+
+  fake-guard:
+    profiles:
+      - demo
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - uvicorn
+      - fake_guard:app
+      - --app-dir
+      - /agent-lab
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    expose:
+      - "8001"
+    volumes:
+      - ../agent-lab/fake_guard.py:/agent-lab/fake_guard.py:ro
+
+volumes:
+  dashboard-data:
