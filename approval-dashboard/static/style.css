@@ -275,12 +275,13 @@ tbody tr:hover { background: var(--row-hover); }
 .score-grid { margin-bottom: 14px; }
 .score-grid .metric-card { min-height: 122px; }
 .score-grid .metric-card strong { font-size: 25px; }
-.score-grid .metric-card strong.mutation-pair { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.mutation-pair span:first-child { color: var(--muted); }
-.mutation-pair span:last-child { color: var(--text); }
-.mutation-pair .mutation-arrow { color: var(--faint); }
-.mutation-captions { display: flex; gap: 36px; margin-top: 3px; color: var(--muted); }
-.mutation-captions small { margin: 0; }
+.mutation-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 0 8px; white-space: nowrap; }
+.mutation-column { display: flex; min-width: 0; flex-direction: column; align-items: center; }
+.mutation-column strong { text-align: center; }
+.mutation-column:first-child strong { color: var(--muted); }
+.mutation-column:last-child strong { color: var(--text); }
+.mutation-column small { margin: 0; color: var(--label); font-size: 13px; line-height: 1.2; text-align: center; }
+.mutation-pair .mutation-arrow { align-self: start; margin-top: 19px; color: var(--faint); font-size: 15px; line-height: 1; }
 .evidence-chart-grid { margin: 0 0 14px; }
 .limitations-panel h3 { margin: 8px 0 14px; font-size: 16px; }
 .limitations-panel ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.8; }
@@ -474,7 +475,6 @@ kbd { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; backg
   .brand strong { font-size: 13px; }
   .brand small { font-size: 13px; }
   .metric-card strong { font-size: 23px; }
-  .score-grid .metric-card strong.mutation-pair { gap: 7px; font-size: 22px; }
   .filter-row select { max-width: 120px; padding: 0 7px; font-size: 10px; }
   .inbox-controls .button { flex: 1; }
 }
