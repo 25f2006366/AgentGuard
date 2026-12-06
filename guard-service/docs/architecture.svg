@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">AgentGuard request path</title>
+  <desc id="desc">Agent Lab sends a proposal to the Guard Service. The guard returns ALLOW, BLOCK, or ASK_HUMAN. ALLOW reaches the simulated wallet; ASK_HUMAN reaches the dashboard and approvals UI, which returns a human decision to the agent.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f8fafc"/>
+
+  <text x="60" y="58" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" fill="#0f172a">AgentGuard — guard request path</text>
+  <text x="60" y="90" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="15" fill="#475569">The guard is the policy decision point between an agent proposal and a consequential action.</text>
+
+  <!-- Agent -->
+  <rect x="60" y="220" width="230" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="175" y="252" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Agent Lab</text>
+  <text x="175" y="279" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="14" fill="#475569">shopping agent</text>
+  <text x="175" y="311" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#334155">proposal</text>
+  <text x="175" y="333" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" fill="#64748b">token · action · amount · to</text>
+
+  <!-- Trust boundary -->
+  <rect x="370" y="140" width="420" height="290" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="580" y="167" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb" letter-spacing="0.08em">GUARD SERVICE :8001</text>
+
+  <!-- Guard -->
+  <rect x="400" y="185" width="360" height="210" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <text x="580" y="213" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1e3a8a">Policy decision point</text>
+  <text x="580" y="240" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">POST /check</text>
+  <text x="580" y="263" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">demo pass or signed HS256 pass</text>
+  <text x="580" y="286" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">action + recipient scope</text>
+  <text x="580" y="309" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">amount limit + 25% approval band</text>
+  <text x="580" y="332" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#0f172a">ALLOW · BLOCK · ASK_HUMAN</text>
+  <text x="580" y="358" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#dc2626">fail closed on bad input or internal error</text>
+
+  <!-- Wallet -->
+  <rect x="880" y="185" width="250" height="130" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1005" y="217" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="#166534">Wallet</text>
+  <text x="1005" y="245" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#166534">simulated payment</text>
+  <text x="1005" y="271" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#166534">executes only after ALLOW</text>
+  <text x="1005" y="293" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#166534">or human approval</text>
+
+  <!-- Dashboard -->
+  <rect x="880" y="380" width="250" height="180" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1005" y="412" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#92400e">Dashboard + Approvals</text>
+  <text x="1005" y="433" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" fill="#92400e">port 8002</text>
+  <text x="1005" y="461" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#78350f">events + hash-linked ledger</text>
+  <text x="1005" y="486" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#78350f">human Approve / Deny</text>
+  <text x="1005" y="511" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#78350f">ASK_HUMAN card</text>
+  <text x="1005" y="536" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#78350f">phone-friendly UI</text>
+
+  <!-- Agent -> Guard -->
+  <line x1="290" y1="260" x2="392" y2="260" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="341" y="246" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">1. proposal</text>
+
+  <!-- Guard -> Agent -->
+  <line x1="400" y1="320" x2="298" y2="320" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="349" y="342" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">2. decision + request_id</text>
+
+  <!-- Guard -> Wallet -->
+  <line x1="760" y1="230" x2="872" y2="230" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="816" y="216" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">ALLOW</text>
+
+  <!-- Guard -> Dashboard -->
+  <path d="M760 350 H830 V450 H872" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <text x="824" y="336" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700" fill="#b45309">ASK_HUMAN / event</text>
+
+  <!-- Dashboard -> Wallet (approved) -->
+  <line x1="1005" y1="380" x2="1005" y2="323" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="1018" y="354" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#15803d">approved</text>
+
+  <!-- Dashboard -> Agent (human decision returns) -->
+  <path d="M1005 560 V690 H40 V295 H52" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+  <text x="590" y="675" text-anchor="middle" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#1d4ed8">human decision returns to the agent (approved / denied)</text>
+
+  <!-- Policy note -->
+  <rect x="60" y="470" width="760" height="140" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="82" y="500" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Fail-closed policy</text>
+  <text x="82" y="528" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">Demo pass: max 2000 · actions search/pay · recipient shop.example</text>
+  <text x="82" y="551" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">Signed pass: HS256 JWT carrying max_spend, allowed actions/recipients and exp</text>
+  <text x="82" y="574" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">Amounts: ≤ limit ALLOW · ≤ 125% of limit ASK_HUMAN · &gt; 125% BLOCK</text>
+  <text x="82" y="597" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#b45309">Known limitation: A14/A15 — permitted action with unauthorized intent is ALLOW by design</text>
+
+  <!-- Legend -->
+  <circle cx="70" cy="646" r="6" fill="#16a34a"/>
+  <text x="84" y="651" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">ALLOW</text>
+  <circle cx="170" cy="646" r="6" fill="#d97706"/>
+  <text x="184" y="651" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">ASK_HUMAN</text>
+  <circle cx="305" cy="646" r="6" fill="#dc2626"/>
+  <text x="319" y="651" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#334155">BLOCK</text>
+  <text x="420" y="651" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="13" fill="#64748b">request_id is unique per check; the dashboard stores it with the event.</text>
+</svg>
