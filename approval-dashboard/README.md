@@ -84,13 +84,13 @@ Screenshots were captured with the fixture guard; decisions are identical for th
 
 ```mermaid
 flowchart LR
-    Browser[Control Center UI] -->|scenario / event requests| API[FastAPI dashboard]
-    API -->|policy check| Guard[Guard service (guard-service/)]
-    API --> Approvals[Approval workflow]
-    Approvals --> ApprovalDB[(Temporary or local SQLite)]
-    API --> Wallet[(Simulated wallet in SQLite)]
-    API --> Ledger[JSONL SHA-256 hash-linked ledger]
-    API -->|loads fixture proposals| Cases[30 checked-in policy fixtures]
+    Browser["Control Center UI"] -->|scenario / event requests| API["FastAPI dashboard"]
+    API -->|policy check| Guard["Guard service (guard-service/)"]
+    API --> Approvals["Approval workflow"]
+    Approvals --> ApprovalDB[("Temporary or local SQLite")]
+    API --> Wallet[("Simulated wallet in SQLite")]
+    API --> Ledger["JSONL SHA-256 hash-linked ledger"]
+    API -->|loads fixture proposals| Cases["30 checked-in policy fixtures"]
 ```
 
 ## Measured fixture results
